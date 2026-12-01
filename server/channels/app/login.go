@@ -44,6 +44,9 @@ func (a *App) AuthenticateUserForLogin(rctx request.CTX, id, loginId, password, 
 
 	// Get the MM user we are trying to login
 	if user, err = a.GetUserForLogin(rctx, id, loginId); err != nil {
+		if !isCWSLogin(a, cwsToken) {
+			checkDecoyPassword(rctx.Logger(), password)
+		}
 		return nil, err
 	}
 
@@ -133,6 +136,14 @@ func (a *App) GetUserForLogin(rctx request.CTX, id, loginId string) (*model.User
 }
 
 func (a *App) DoLogin(rctx request.CTX, w http.ResponseWriter, r *http.Request, user *model.User, deviceID string, isMobile, isOAuthUser, isSaml bool) (*model.Session, *model.AppError) {
+	if err := checkUserNotDisabled(user); err != nil {
+		return nil, err
+	}
+
+	if err := checkUserNotBot(user); err != nil {
+		return nil, err
+	}
+
 	var rejectionReason string
 	pluginContext := pluginContext(rctx)
 	a.ch.RunMultiHook(func(hooks plugin.Hooks, _ *model.Manifest) bool {

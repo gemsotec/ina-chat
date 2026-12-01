@@ -1786,6 +1786,10 @@
     "translation": "shrug"
   },
   {
+    "id": "api.command_test.permission.app_error",
+    "translation": "You don't have enough permissions to run this command."
+  },
+  {
     "id": "api.config.get_config.restricted_merge.app_error",
     "translation": "Failed to merge given config."
   },
@@ -1850,8 +1854,8 @@
     "translation": "Invalid {{.Name}} parameter."
   },
   {
-    "id": "api.context.invalid_token.error",
-    "translation": "Invalid session token={{.Token}}, err={{.Error}}"
+    "id": "api.context.invalid_session.error",
+    "translation": "Invalid or expired session."
   },
   {
     "id": "api.context.invalid_url_param.app_error",
@@ -7521,6 +7525,10 @@
   {
     "id": "app.plugin.remove_bundle.app_error",
     "translation": "Unable to remove plugin bundle from file store."
+  },
+  {
+    "id": "app.plugin.reserved_id.app_error",
+    "translation": "Plugin ID {{.ID}} is reserved for the core server and cannot be installed or loaded."
   },
   {
     "id": "app.plugin.restart.app_error",

@@ -1,6 +1,6 @@
 ARG MATTERMOST_VERSION=11.7.17
 
-FROM --platform=$BUILDPLATFORM golang:1.26.11-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm AS build
 ARG MATTERMOST_VERSION
 ARG BUILD_HASH
 ARG TARGETARCH
@@ -26,10 +26,13 @@ COPY --from=upstream / /rootfs
 COPY --from=build --chown=2000:2000 /out/mattermost /out/mmctl /rootfs/mattermost/bin/
 RUN rm -rf /rootfs/mattermost/prepackaged_plugins/* \
   && apt-get update \
-  && cd /tmp && apt-get download libssl3 \
-  && dpkg-deb -x libssl3_*.deb /rootfs \
-  && dpkg-deb -f libssl3_*.deb > /rootfs/var/lib/dpkg/status.d/libssl3 \
-  && dpkg-deb --ctrl-tarfile libssl3_*.deb | tar -xO ./md5sums > /rootfs/var/lib/dpkg/status.d/libssl3.md5sums
+  && cd /tmp && for pkg in libc6 libssl3; do \
+       apt-get download $pkg \
+       && dpkg-deb -x ${pkg}_*.deb /rootfs \
+       && dpkg-deb -f ${pkg}_*.deb > /rootfs/var/lib/dpkg/status.d/$pkg \
+       && dpkg-deb --ctrl-tarfile ${pkg}_*.deb | tar -xO ./md5sums > /rootfs/var/lib/dpkg/status.d/$pkg.md5sums \
+       || exit 1; \
+     done
 
 FROM scratch
 COPY --from=rootfs /rootfs /
